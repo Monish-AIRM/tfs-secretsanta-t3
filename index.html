@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFS - The Fun Squad Secret Santa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================ design tokens */
+:root{
+  --green-950:#062a20; --green-900:#0a3a2c; --green-800:#0e4d3b; --green-700:#145c47; --green-600:#1b6e55; --green-100:#e3f1ea;
+  --red:#c8102e; --red-600:#b00d27; --red-400:#e2404f; --red-100:#fde6e8;
+  --gold:#e9b949; --gold-600:#c9972a; --gold-200:#f6dfa0; --gold-100:#fdf4dc;
+  --cream:#fbf6ee; --cream-2:#f4ecdf; --ink:#1f2a24; --muted:#6b6a5e; --line:#ece2d2; --card:#ffffff;
+  --shadow:0 12px 32px -16px rgba(14,77,59,.35); --shadow-lg:0 24px 60px -24px rgba(6,42,32,.55);
+  --radius:18px; --script:'Great Vibes',cursive; --display:'Abril Fatface',Georgia,serif;
+  --body:'Poppins','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--cream);
+  background-image:radial-gradient(rgba(14,77,59,.06) 1px,transparent 1px);background-size:22px 22px;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--green-700)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.app{display:flex;min-height:100vh;position:relative;z-index:2}
+
+/* ============================================================ sidebar */
+.sidebar{width:262px;flex:0 0 262px;background:linear-gradient(180deg,var(--green-900),var(--green-950));color:#fff;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.brand-badge{width:46px;height:46px;border-radius:14px;background:var(--red);display:grid;place-items:center;font-size:24px;box-shadow:0 6px 18px -6px rgba(200,16,46,.8)}
+.brand-title{font-family:var(--script);font-size:30px;line-height:1;color:var(--gold-200)}
+.brand-sub{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);padding:14px 12px 6px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:rgba(255,255,255,.82);font-weight:500;font-size:14.5px;transition:background .2s,color .2s}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button:focus-visible{outline:2px solid var(--gold)}
+.nav button.active{background:rgba(233,185,73,.16);color:var(--gold-200)}
+.nav button .lock{margin-left:auto;opacity:.55}
+.nav svg{width:19px;height:19px;flex:0 0 19px}
+.side-foot{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:10px}
+.who{background:rgba(255,255,255,.07);border-radius:14px;padding:12px;font-size:13px}
+.who b{color:var(--gold-200)}
+.who .btn{margin-top:8px}
+
+/* ============================================================ main */
+.main{flex:1;min-width:0;padding:28px 34px 60px}
+.topbar{display:none}
+.view{max-width:1220px;margin:0 auto;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h1{font-family:var(--display);font-weight:400;font-size:34px;margin:0;color:var(--green-800);letter-spacing:.5px}
+.page-head p{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.me-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;position:relative}
+.card h2{margin:0 0 14px;font-size:18px;color:var(--green-800);display:flex;align-items:center;gap:10px}
+.card h2 svg{width:20px;height:20px;color:var(--red)}
+.card h3{margin:18px 0 8px;font-size:15px;color:var(--green-800)}
+.muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.mt{margin-top:16px} .mt-lg{margin-top:26px}
+
+/* ============================================================ hero */
+.hero{background:var(--green-800);border-radius:26px;color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:1.15fr .85fr;min-height:330px;box-shadow:var(--shadow-lg)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 30%,rgba(233,185,73,.18),transparent 55%),radial-gradient(circle at 10% 90%,rgba(200,16,46,.25),transparent 50%)}
+.hero-text{position:relative;padding:34px 40px;display:flex;flex-direction:column;justify-content:center}
+.ribbon{align-self:flex-start;border:1.5px solid rgba(255,255,255,.75);padding:6px 34px 6px 22px;font-size:14px;letter-spacing:1.5px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);margin-bottom:14px;color:rgba(255,255,255,.92)}
+.hero .script{font-family:var(--script);font-size:78px;line-height:.9;margin-left:40px;color:#fff}
+.hero .big{font-family:var(--display);font-size:92px;line-height:.95;letter-spacing:4px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.hero .tag{margin-top:14px;font-size:17px;color:var(--gold-200);display:flex;align-items:center;gap:10px}
+.hero .tag::before,.hero .tag::after{content:"";height:1px;width:34px;background:var(--gold-200);opacity:.6}
+.hero-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.hero-art{position:relative;display:grid;place-items:center}
+.hero-art{padding:22px 30px 22px 0}
+.photo-stack{position:relative;width:100%;max-width:430px;aspect-ratio:1/1.02}
+.photo-stack .team-photo{position:absolute;width:74%;max-width:none}
+.photo-stack .p2{top:0;right:0;transform:rotate(5deg)}
+.photo-stack .p1{bottom:0;left:0;transform:rotate(-4deg);z-index:2}
+.photo-stack .team-photo figcaption{font-size:20px;padding:6px 4px 8px}
+.photo-stack .team-photo img{aspect-ratio:4/3}
+.team-photo{position:relative;margin:0;width:100%;max-width:430px;transform:rotate(2deg);background:#fff;padding:10px 10px 0;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35),0 0 0 3px var(--gold-200),0 0 60px rgba(233,185,73,.25)}
+.team-photo img{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:4/3;object-fit:cover;object-position:50% 60%}
+.team-photo figcaption{padding:9px 4px 11px;text-align:center;font-family:var(--script);font-size:24px;color:var(--green-800)}
+.team-photo::before,.team-photo::after{content:"✦";position:absolute;color:var(--gold-200);font-size:26px;text-shadow:0 0 12px rgba(233,185,73,.8)}
+.team-photo::before{top:-14px;right:-10px}.team-photo::after{bottom:30px;left:-16px;font-size:18px}
+.twinkle{animation:twinkle 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.twinkle.d2{animation-delay:.8s}.twinkle.d3{animation-delay:1.6s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.bob.d2{animation-delay:.4s}.bob.d3{animation-delay:.8s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.wiggle{animation:wiggle 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+@keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-6deg)}96%{transform:rotate(6deg)}}
+
+/* ============================================================ countdown & kpis */
+.countdown{display:flex;gap:10px;flex-wrap:wrap}
+.cd-box{background:var(--green-800);color:#fff;border-radius:14px;padding:10px 0;min-width:72px;text-align:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.cd-box b{display:block;font-family:var(--display);font-size:30px;font-weight:400;line-height:1.1;color:var(--gold-200)}
+.cd-box span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
+.kpi{display:flex;flex-direction:column;gap:6px;padding:18px;overflow:hidden}
+.kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px}
+.kpi .ic svg{width:21px;height:21px}
+.kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:500}
+.kpi .val{font-family:var(--display);font-size:28px;color:var(--green-800);line-height:1.1;word-break:break-word}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.ic.red{background:var(--red-100);color:var(--red)} .ic.green{background:var(--green-100);color:var(--green-700)}
+.ic.gold{background:var(--gold-100);color:var(--gold-600)}
+.kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:80px;height:80px;border-radius:50%;background:var(--cream);opacity:.8}
+
+/* ============================================================ buttons, forms, badges */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;transition:transform .12s,box-shadow .2s,background .2s;white-space:nowrap;text-decoration:none}
+.btn svg{width:17px;height:17px}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 8px 20px -8px rgba(200,16,46,.7)} .btn-red:hover:not(:disabled){background:var(--red-600)}
+.btn-gold{background:var(--gold);color:#3b2a00;box-shadow:0 8px 20px -8px rgba(201,151,42,.8)} .btn-gold:hover:not(:disabled){background:#f0c55c}
+.btn-green{background:var(--green-800);color:#fff} .btn-green:hover:not(:disabled){background:var(--green-700)}
+.btn-ghost{background:transparent;color:var(--green-800);border:1.5px solid var(--line)} .btn-ghost:hover:not(:disabled){background:var(--cream-2)}
+.btn-light{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3)} .btn-light:hover{background:rgba(255,255,255,.2)}
+.btn-danger{background:#fff;color:var(--red);border:1.5px solid #f3c2c9} .btn-danger:hover:not(:disabled){background:var(--red-100)}
+.btn-lg{padding:14px 26px;font-size:16px}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+.btn-icon{padding:7px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--green-800)}
+.btn-icon:hover{background:var(--cream-2)} .btn-icon svg{width:16px;height:16px}
+.btn-icon.danger{color:var(--red)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--green-800)}
+label.f .hint{font-weight:400;color:var(--muted);font-size:12px}
+.in,select.in,textarea.in{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:400;font-size:14px;transition:border .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:var(--green-600);box-shadow:0 0 0 4px rgba(27,110,85,.12)}
+textarea.in{min-height:78px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-green{background:var(--green-100);color:var(--green-700)} .b-red{background:var(--red-100);color:var(--red)}
+.b-gold{background:var(--gold-100);color:#8a6410} .b-grey{background:#f0ede6;color:var(--muted)}
+.state-pill{font-size:13px;padding:6px 14px}
+
+/* ============================================================ tables & people */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.t th{text-align:left;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 14px;background:var(--cream);border-bottom:1px solid var(--line)}
+.t td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t tr:hover td{background:#fffdf8}
+.t .acts{display:flex;gap:6px;justify-content:flex-end}
+.person{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:0 0 34px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.chip .nm{font-weight:600;font-size:14px;line-height:1.2}
+.chip .st{display:flex;gap:6px;margin-top:3px}
+.dot{font-size:11px;padding:1px 7px;border-radius:999px}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+.empty .em{font-size:44px;display:block;margin-bottom:6px}
+
+/* ============================================================ rules / fun */
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.rules li{display:flex;gap:12px;align-items:flex-start}
+.rules .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold-100);color:#8a6410;display:grid;place-items:center;font-weight:700;font-size:13px}
+.fun-card{background:linear-gradient(135deg,#fff,var(--gold-100))}
+.quote{font-family:var(--script);font-size:30px;color:var(--green-800);line-height:1.2;min-height:76px}
+.greeting{font-size:18px;font-weight:600;color:var(--red);min-height:56px}
+.trivia{min-height:66px}
+.progress{height:12px;border-radius:999px;background:var(--cream-2);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px;transition:width .6s}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.step .num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--cream-2);color:var(--muted)}
+.step.done .num{background:var(--green-800);color:#fff}
+.step.now{border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,185,73,.18)}
+.step.now .num{background:var(--gold);color:#3b2a00}
+.step .btn{white-space:normal;text-align:center}
+.checks{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.checks li::before{content:"\2714";color:var(--green-600);font-weight:700;margin-right:8px}
+.notice{border-radius:14px;padding:13px 16px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.notice.info{background:var(--green-100);color:var(--green-800)}
+.notice.warn{background:var(--gold-100);color:#6d4f0c}
+.notice.err{background:var(--red-100);color:var(--red-600)}
+
+/* ============================================================ wheel & reveal */
+.wheel-stage{display:flex;flex-direction:column;align-items:center;gap:18px;position:relative}
+.wheel-glow{position:absolute;left:50%;top:44%;width:min(560px,115%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(233,185,73,.40),rgba(200,16,46,.10) 55%,transparent 70%);opacity:.55;transition:opacity .6s;pointer-events:none}
+.wheel-stage.spinning .wheel-glow{opacity:1;animation:glowPulse 1s ease-in-out infinite}
+@keyframes glowPulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.wheel-wrap{position:relative;width:min(440px,100%);aspect-ratio:1}
+.wheel-wrap canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 22px 34px rgba(6,42,32,.45))}
+.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);transform-origin:50% 8px;width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-top:42px solid var(--red);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));z-index:2}
+.pointer::after{content:"";position:absolute;left:-8px;top:-39px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 55%,#b9851c)}
+.pointer.tick{animation:ptick .12s ease-out}
+@keyframes ptick{0%{transform:translateX(-50%) rotate(-16deg)}100%{transform:translateX(-50%) rotate(0)}}
+.now-name{min-height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--script);font-size:34px;line-height:1;color:var(--green-800);text-align:center;padding:2px 16px}
+.now-name.go{color:var(--red);text-shadow:0 0 18px rgba(233,185,73,.7)}
+.now-name.pop{animation:popName .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popName{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+#spinBtn{box-shadow:0 8px 24px rgba(200,16,46,.35)}
+.reveal-card{background:linear-gradient(160deg,var(--green-800),var(--green-950));color:#fff;border-radius:24px;padding:30px;text-align:center;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.reveal-card .hoho{font-family:var(--script);font-size:44px;color:var(--gold-200);line-height:1}
+.reveal-card .rname{font-family:var(--display);font-size:44px;margin:8px 0 2px;letter-spacing:1px;transition:filter .4s}
+.reveal-card .rname.blur{filter:blur(14px);cursor:pointer;user-select:none}
+.reveal-card .rteam{color:rgba(255,255,255,.7)}
+.anygift{margin:18px auto 0;max-width:440px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;font-size:15px}
+.overlay{position:fixed;inset:0;background:rgba(6,42,32,.82);backdrop-filter:blur(4px);z-index:50;display:grid;place-items:center;padding:16px;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.gift-open{display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;text-align:center}
+.gift-open svg{width:220px;height:220px}
+.gift-open .lid{transform-box:fill-box;transform-origin:center bottom}
+.gift-open.shake svg{animation:shake .5s ease-in-out 3}
+.gift-open.opened .lid{animation:lidOff .8s ease forwards}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes lidOff{to{transform:translate(60px,-160px) rotate(40deg);opacity:0}}
+.reveal-pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* ============================================================ modal, toast, confetti */
+.modal-bg{position:fixed;inset:0;background:rgba(6,42,32,.55);z-index:60;display:grid;place-items:center;padding:16px;animation:fadeIn .2s}
+.modal{background:#fff;border-radius:22px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:var(--shadow-lg);animation:pop .35s cubic-bezier(.2,1.2,.4,1)}
+.modal header{padding:20px 24px 0;display:flex;align-items:center;gap:10px}
+.modal header h3{margin:0;font-size:19px;color:var(--green-800);flex:1}
+.modal .body{padding:16px 24px}
+.modal footer{padding:0 24px 22px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;max-width:min(420px,calc(100vw - 36px))}
+.toast{background:var(--green-900);color:#fff;padding:13px 16px;border-radius:14px;box-shadow:var(--shadow-lg);font-size:14px;animation:pop .35s;display:flex;gap:10px;align-items:flex-start}
+.toast.err{background:var(--red-600)} .toast.warn{background:#8a6410}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.banner{background:var(--gold);color:#3b2a00;text-align:center;font-size:13px;font-weight:600;padding:6px 12px;position:relative;z-index:3}
+
+/* ============================================================ responsive */
+@media (max-width:980px){
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .me-grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}.hero-art{padding:0 22px 26px}.photo-stack{max-width:340px;margin:0 auto}
+}
+@media (max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-105%);transition:transform .3s;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--green-900);color:#fff;position:sticky;top:0;z-index:30}
+  .topbar .brand-title{font-size:26px}
+  .topbar button{background:none;border:0;color:#fff;cursor:pointer;padding:4px}
+  .main{padding:18px 16px 50px}
+  .app{flex-direction:column}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+}
+@media (max-width:640px){
+  .g2,.g3,.form-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr}
+  .hero-text{padding:26px 22px}
+  .hero .script{font-size:56px;margin-left:20px}.hero .big{font-size:62px}
+  .page-head h1{font-size:28px}
+  .cd-box{min-width:64px}
+  .reveal-card .rname{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="topbar">
+  <button aria-label="Open menu" data-action="menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <span class="brand-title">Secret Santa</span>
+</div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand"><div class="brand-badge" aria-hidden="true">🎅</div>
+      <div><div class="brand-title">Secret Santa</div><div class="brand-sub">TFS · The Fun Squad · 2026</div></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <main class="main"><div class="view" id="view" tabindex="-1"></div></main>
+</div>
+<div id="modalRoot"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="config.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   TFS Secret Santa — single-page client.
+   All data lives on the santa_server.py backend (SQLite). The browser keeps only:
+   - your personal link token (localStorage, so you stay "you" on this device)
+   - small conveniences (your "who's my Santa" guess).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- icons */
+const ICON_PATHS = {
+  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21c0-3-2-5.5-5-6.5"/>',
+  shuffle:'<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  wallet:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  question:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+};
+const icon = (n, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]||''}</svg>`;
+
+/* ---------------------------------------------------------------- helpers */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+function fmtDate(iso, opts={weekday:'short', day:'numeric', month:'short', year:'numeric'}){
+  if(!iso) return 'TBA';
+  const d = new Date(iso.length === 10 ? iso + 'T00:00:00' : iso.replace(' ','T'));
+  return isNaN(d) ? iso : d.toLocaleDateString('en-GB', opts);
+}
+function fmtWhen(iso){
+  if(!iso) return '';
+  const d = new Date(iso.replace(' ','T'));
+  return isNaN(d) ? iso : d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function daysUntil(iso){
+  if(!iso) return null;
+  const t = new Date(iso + 'T00:00:00'), n = new Date(); n.setHours(0,0,0,0);
+  return Math.round((t - n) / 86400000);
+}
+const money = v => `${S.pub?.settings.currency ?? '₹'}${Number(v||0).toLocaleString('en-IN')}`;
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
+const AV_COLORS = ['#c8102e','#0e4d3b','#c9972a','#1b6e55','#b00d27','#145c47','#8a6410','#e2404f'];
+const avColor = n => AV_COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0) % AV_COLORS.length];
+const avatar = n => `<span class="avatar" style="background:${avColor(n)}">${esc(initials(n))}</span>`;
+
+async function copyText(text, okMsg='Copied to clipboard'){
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(okMsg); } catch { toast('Copy failed — select and copy manually', 'err'); }
+    ta.remove();
+  }
+}
+
+/* ---------------------------------------------------------------- API layer (swap-friendly) */
+// API_BASE is '' when the page is served by the Secret Santa server itself. The GitHub Pages copy sets
+// window.SANTA_API_BASE (config.js) to the ngrok address; the extra header skips ngrok's warning page.
+const API_BASE = (window.SANTA_API_BASE || '').replace(/\/+$/, '');
+async function api(path, {method='GET', body} = {}){
+  const headers = {'X-Santa-Client':'1'};
+  if (API_BASE) headers['ngrok-skip-browser-warning'] = '1';
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (S.token) headers['X-Santa-Token'] = S.token;
+  let res;
+  try {
+    res = await fetch(API_BASE + path, {method, headers, credentials: API_BASE ? 'omit' : 'same-origin', body: body !== undefined ? JSON.stringify(body) : undefined});
+  } catch {
+    throw new Error('Cannot reach the Secret Santa server. Is it running and are you on the RealPage network?');
+  }
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+    err.status = res.status; throw err;
+  }
+  return data;
+}
+async function download(path){
+  const res = await fetch(path, {credentials:'same-origin'});
+  if (!res.ok){ let m='Download failed'; try{ m=(await res.json()).error||m }catch{} throw new Error(m); }
+  const blob = await res.blob();
+  const cd = res.headers.get('Content-Disposition') || '';
+  const name = (cd.match(/filename="([^"]+)"/)||[])[1] || 'download';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500);
+}
+
+/* ---------------------------------------------------------------- app state */
+const S = { pub:null, me:null, admin:null, token:null, view:'dashboard', draw:null, spinning:false };
+
+const NAV = [
+  {id:'dashboard', label:'Dashboard', icon:'home'},
+  {id:'participants', label:'Participants', icon:'users', admin:true},
+  {id:'generate', label:'Generate Matches', icon:'shuffle', admin:true},
+  {id:'me', label:'My Secret Santa', icon:'gift'},
+  {id:'settings', label:'Event Settings', icon:'calendar', admin:true},
+  {id:'admin', label:'Admin Panel', icon:'shield', admin:true},
+];
+
+/* ---------------------------------------------------------------- toasts, modals, confirm */
+function toast(msg, kind='ok', ms=4200){
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind==='err'?'err':kind==='warn'?'warn':'');
+  el.innerHTML = `<span>${kind==='err'?'⚠️':kind==='warn'?'🔔':'🎄'}</span><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .4s'; setTimeout(()=>el.remove(),400); }, ms);
+}
+function openModal({title, body, footer, onOpen, wide}){
+  const root = $('#modalRoot');
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" ${wide?'style="width:min(820px,100%)"':''}>
+    <header><h3>${esc(title)}</h3><button class="btn-icon" data-close aria-label="Close">${icon('x')}</button></header>
+    <div class="body">${body}</div><footer>${footer||''}</footer></div>`;
+  root.appendChild(bg);
+  const prev = document.activeElement;
+  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); prev && prev.focus && prev.focus(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+  setTimeout(()=>{ const f = bg.querySelector('input:not([type=hidden]),textarea,select,button.btn'); f && f.focus(); }, 30);
+  onOpen && onOpen(bg, close);
+  return {el:bg, close};
+}
+/** Confirmation dialog. Resolves true/false. `typeWord` forces typing a word for very destructive actions. */
+function confirmDialog({title, message, confirmText='Confirm', danger=false, typeWord=null}){
+  return new Promise(resolve => {
+    let done = false;
+    const m = openModal({
+      title,
+      body: `<p style="margin-top:0">${message}</p>${typeWord?`<label class="f">Type <code>${esc(typeWord)}</code> to confirm<input class="in" id="cfWord" autocomplete="off"></label>`:''}`,
+      footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn ${danger?'btn-danger':'btn-red'}" id="cfOk" ${typeWord?'disabled':''}>${esc(confirmText)}</button>`,
+      onOpen(bg, close){
+        const ok = bg.querySelector('#cfOk');
+        if (typeWord) bg.querySelector('#cfWord').addEventListener('input', e => ok.disabled = e.target.value.trim().toUpperCase() !== typeWord);
+        ok.addEventListener('click', () => { done = true; close(); resolve(true); });
+        const obs = new MutationObserver(() => { if (!document.body.contains(bg)) { obs.disconnect(); if (!done) resolve(false); } });
+        obs.observe($('#modalRoot'), {childList:true});
+      }
+    });
+  });
+}
+
+/* ---------------------------------------------------------------- snowfall */
+(function snow(){
+  const c = $('#snow'), ctx = c.getContext('2d'); let W, H, flakes = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){ W = c.width = innerWidth; H = c.height = innerHeight;
+    const n = Math.min(110, Math.round(W*H/16000));
+    flakes = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.4+.8, s:Math.random()*.6+.25, d:Math.random()*Math.PI*2}));
+  }
+  function tick(){ ctx.clearRect(0,0,W,H);
+    for (const f of flakes){ f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.35;
+      if (f.y > H+5){ f.y = -5; f.x = Math.random()*W; }
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fillStyle = 'rgba(180,200,195,.55)'; ctx.fill(); }
+    requestAnimationFrame(tick); }
+  addEventListener('resize', size); size(); if (!reduce) tick();
+})();
+
+/* ---------------------------------------------------------------- confetti celebration */
+function celebrate(){
+  const c = $('#confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ['#c8102e','#e9b949','#0e4d3b','#ffffff','#e2404f','#f6dfa0'];
+  const parts = Array.from({length:180}, () => ({x:innerWidth/2 + (Math.random()-.5)*200, y:innerHeight*.45, vx:(Math.random()-.5)*16, vy:-Math.random()*16-4,
+    s:Math.random()*8+4, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:colors[Math.floor(Math.random()*colors.length)], shape:Math.random()<.3?'star':'rect'}));
+  const start = performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,c.width,c.height);
+    for (const p of parts){ p.vy += .38; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.shape==='star'){ ctx.font = `${p.s*2}px serif`; ctx.fillText('✦',0,0); } else ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+      ctx.restore(); }
+    if (now - start < 4200) requestAnimationFrame(frame); else ctx.clearRect(0,0,c.width,c.height);
+  })(start);
+}
+
+/* ---------------------------------------------------------------- fun content */
+const TRIVIA = [
+  '"Jingle Bells" was originally written in 1857 for Thanksgiving, not Christmas.',
+  'Secret Santa goes by many names: "Kris Kringle" in Ireland and Australia, "Wichteln" in Germany, "Amigo Secreto" in Brazil.',
+  'The first artificial Christmas trees were made in 19th-century Germany from goose feathers dyed green.',
+  'Since 1947, Norway has sent London a giant Christmas tree for Trafalgar Square every year as a thank-you.',
+  'Rudolph the Red-Nosed Reindeer was created in 1939 for a department-store promotional booklet.',
+  'In "Xmas", the X stands for the Greek letter chi — the first letter of "Christ" in Greek.',
+  'In Kerala, homes hang glowing paper star lanterns outside during the Christmas season.',
+  'In Japan, a festive fried-chicken dinner has been a popular Christmas tradition since the 1970s.',
+  'Iceland celebrates "Jólabókaflóð" — the Christmas Book Flood — gifting books on Christmas Eve and reading all night.',
+  'Santa\'s classic reindeer team is Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen.',
+  'Dresden\'s Striezelmarkt, one of the oldest Christmas markets, dates back to 1434.',
+  'In Ukraine, spider-web ornaments are hung on trees for good luck, inspired by a folk legend.',
+  'In parts of India, people decorate mango or banana trees when fir trees aren\'t available.',
+  'Candy canes are said to have been bent into a hook shape so they could hang on Christmas trees.',
+  'The tradition of hanging stockings comes from a legend of gold coins dropped down a chimney that landed in drying socks.',
+];
+const SAYINGS = [
+  'The best gifts come wrapped in thoughtfulness, not price tags.',
+  'Be the Santa you wish to see in the world.',
+  'A great Secret Santa listens all year and shops in December.',
+  'Mystery is the finest wrapping paper.',
+  "It's not about the gift — it's about the \"how did they know?!\"",
+  'Keep calm and keep it secret.',
+  "'Tis the season to be sneaky.",
+  'The best gifts come from paying attention, not from a list.',
+  'Joy is the only metric that matters this December.',
+  'Wrap it with care, give it with flair.',
+];
+const GREET = {
+  a:['Wishing you','Sending you','Here\'s to','May December bring you','Cheers to'],
+  b:['a sleigh-load of','twinkling','cosy','merry','magical','jolly','a mountain of','sparkly'],
+  c:['cheer and cocoa','laughter and lights','snowflakes and smiles','zero bugs and plenty of cookies','dashboards full of joy',
+     'fast queries and faster holidays','perfectly joined tables of happiness','outlier-level fun','gifts with 100% data quality'],
+  e:['🎄','🎅','❄️','🎁','✨','⛄','🦌','🍪'],
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const greeting = () => `${pick(GREET.a)} ${pick(GREET.b)} ${pick(GREET.c)}! ${pick(GREET.e)}`;
+
+
+/* ---------------------------------------------------------------- data loading */
+async function loadPublic(){ S.pub = await api('/api/public'); }
+async function loadMe(){
+  if (!S.token) { S.me = null; return; }
+  try { S.me = await api('/api/me'); }
+  catch (e) {
+    if (e.status === 401) { S.token = null; S.me = null; store.del('santa_token'); toast(e.message, 'err', 7000); }
+    else throw e;
+  }
+}
+async function loadAdmin(){
+  if (!S.pub?.admin) { S.admin = null; return; }
+  try { S.admin = await api('/api/admin/state'); }
+  catch (e) { if (e.status === 401) { S.admin = null; S.pub.admin = false; } else throw e; }
+}
+async function refreshAll(){ await loadPublic(); await Promise.all([loadMe(), loadAdmin()]); }
+
+function readTokenFromUrl(){
+  const m = location.hash.match(/[#&]t=([A-Za-z0-9_\-]{10,100})/);
+  if (m) {
+    S.token = m[1]; store.set('santa_token', S.token);
+    history.replaceState(null, '', location.pathname + '#/me');   // keep the token out of the address bar
+    return true;
+  }
+  S.token = store.get('santa_token');
+  return false;
+}
+
+/* ---------------------------------------------------------------- routing & chrome */
+function go(view){
+  if (location.hash !== '#/' + view) history.pushState(null, '', '#/' + view);
+  S.view = view; render(); $('#sidebar').classList.remove('open'); document.querySelector('.scrim')?.remove();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+addEventListener('popstate', async () => {
+  if (/[#&]t=/.test(location.hash)) {           // a personal link opened in an already-open tab
+    readTokenFromUrl(); S.view = 'me';
+    try { await loadMe(); } catch (e) { toast(e.message, 'err'); }
+    if (S.me) toast(`Welcome, ${S.me.me.name}! 🎅`);
+  } else S.view = (location.hash.match(/^#\/(\w+)/)||[])[1] || 'dashboard';
+  render();
+});
+
+// Organizer's display name (server sends it; fallback for a server started before this field existed).
+const adminName = () => S.pub?.admin_name || '' || S.pub?.admin_username || '';
+
+function renderChrome(){
+  const isAdmin = !!S.pub?.admin;
+  $('#nav').innerHTML = `<div class="nav-label">Celebrate</div>` + NAV.filter(n=>!n.admin).map(navBtn).join('') +
+    `<div class="nav-label">Organizer</div>` + NAV.filter(n=>n.admin).map(navBtn).join('');
+  function navBtn(n){
+    return `<button class="${S.view===n.id?'active':''}" data-action="go" data-view="${n.id}" ${S.view===n.id?'aria-current="page"':''}>
+      ${icon(n.icon)}<span>${n.label}</span>${n.admin && !isAdmin ? `<span class="lock">${icon('lock')}</span>`:''}</button>`;
+  }
+  let foot = '';
+  if (S.me) foot += `<div class="who">🎅 You're signed in via your personal link as <b>${esc(S.me.me.name)}</b>
+     <div><button class="btn btn-light btn-sm" data-action="forget-link">Not you? Forget link</button></div></div>`;
+  foot += isAdmin
+    ? `<div class="who">🛡️ Organizer: <b>${esc(adminName())}</b> <span style="opacity:.6">(${esc(S.pub.admin_username)})</span><div><button class="btn btn-light btn-sm" data-action="logout">${icon('logout')} Sign out</button></div></div>`
+    : `<button class="btn btn-light btn-sm" data-action="go" data-view="login">${icon('lock')} Organizer sign-in</button>`;
+  $('#sideFoot').innerHTML = foot;
+  $('#banner').innerHTML = S.pub?.dry_run ? `<div class="banner">🧪 TEST MODE — emails are written to the <code>outbox</code> folder, nothing is really sent.</div>` : '';
+}
+
+function render(){
+  if (!S.pub) return;
+  const nav = NAV.find(n => n.id === S.view);
+  if (nav?.admin && !S.pub.admin) { S.view = 'login'; S.after = nav.id; }
+  renderChrome();
+  const fn = VIEWS[S.view] || VIEWS.dashboard;
+  $('#view').innerHTML = fn();
+  $('#view').style.animation = 'none'; $('#view').offsetHeight; $('#view').style.animation = '';
+  AFTER[S.view]?.();
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const VIEWS = {}, AFTER = {};
+
+/* ---------------------------------------------------------------- dashboard */
+const HERO_ART = `<svg viewBox="0 0 360 320" role="img" aria-label="A tower of wrapped gifts wearing a Santa hat">
+  <g fill="#e9b949"><path class="twinkle" d="M40 50l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><path class="twinkle d2" d="M318 70l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+  <path class="twinkle d3" d="M300 210l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle class="twinkle d2" cx="80" cy="200" r="3"/><circle class="twinkle" cx="270" cy="30" r="2.5"/><circle class="twinkle d3" cx="120" cy="30" r="2"/></g>
+  <ellipse cx="180" cy="300" rx="130" ry="12" fill="#062a20" opacity=".45"/>
+  <g class="bob d3"><rect x="80" y="220" width="200" height="78" rx="8" fill="#d4c2f0"/><rect x="170" y="220" width="22" height="78" fill="#e2404f"/><rect x="80" y="248" width="200" height="16" fill="#e2404f" opacity=".85"/></g>
+  <g class="bob d2"><rect x="98" y="160" width="164" height="60" rx="7" fill="#ffffff"/><rect x="98" y="178" width="164" height="18" fill="#7c4dde"/><rect x="230" y="160" width="14" height="60" fill="#7c4dde"/></g>
+  <g class="bob"><rect x="112" y="118" width="136" height="42" rx="6" fill="#f6dc4b"/><rect x="112" y="132" width="136" height="12" fill="#c9972a"/></g>
+  <g class="bob"><rect x="122" y="88" width="116" height="30" rx="6" fill="#4caf7d"/><rect x="172" y="88" width="16" height="30" fill="#e9b949"/>
+  <path d="M180 88c-14-22-36-16-28-4 6 8 28 4 28 4zM180 88c14-22 36-16 28-4-6 8-28 4-28 4z" fill="#e9b949" stroke="#c9972a" stroke-width="2"/></g>
+  <g class="wiggle"><path d="M150 76c6-40 40-58 70-44 12 6 20 18 24 30l-14 6c-4-10-12-18-24-20-20-2-36 12-40 28z" fill="#c8102e"/>
+  <rect x="140" y="70" width="96" height="18" rx="9" fill="#fff"/><circle cx="246" cy="66" r="11" fill="#fff"/></g>
+</svg>`;
+
+VIEWS.dashboard = () => {
+  const p = S.pub, s = p.settings, st = p.stats;
+  const exDays = daysUntil(s.exchange_date);
+  const startBtn = p.admin
+    ? `<button class="btn btn-gold btn-lg" data-action="go" data-view="generate">${icon('sparkle')} ${s.state==='live'?'Manage Secret Santa':'Start Secret Santa'}</button>`
+    : S.me ? `<button class="btn btn-gold btn-lg" data-action="go" data-view="me">${icon('gift')} ${S.me.spun?'See my match':'Start Secret Santa'}</button>`
+           : `<button class="btn btn-gold btn-lg" data-action="how-join">${icon('gift')} Start Secret Santa</button>`;
+  return `
+  <section class="hero" aria-label="Welcome">
+    <div class="hero-text">
+      <div class="ribbon">This December</div>
+      <div class="script">Secret</div><div class="big">SANTA</div>
+      <div class="tag">It's time to spread some Christmas cheer!</div>
+      <div class="hero-actions">${startBtn}</div>
+    </div>
+    <div class="hero-art" style="display:flex;align-items:center;justify-content:center;font-size:120px;line-height:1">🎅🎁</div>
+  </section>
+
+  <div class="grid g2 mt-lg">
+    <div class="card"><h2>${icon('clock')} Christmas countdown</h2><div class="countdown" id="cdXmas"></div>
+      <p class="small muted" style="margin-bottom:0">Gift exchange: <b>${esc(exDate(s,{weekday:'long',day:'numeric',month:'long'}))}</b>${s.exchange_date ? (exDays!=null&&exDays>=0?` — ${exDays===0?'today! 🎉':exDays+' day'+(exDays===1?'':'s')+' to go'}`:'') : ' — stay tuned! 🎁'}</p></div>
+    <div class="card fun-card"><h2>${icon('sparkle')} Festive greeting</h2><div class="greeting" id="greet">${esc(greeting())}</div>
+      <div class="row"><button class="btn btn-red btn-sm" data-action="greet">${icon('refresh')} New greeting</button><button class="btn btn-ghost btn-sm" data-action="copy-greet">${icon('copy')} Copy</button></div></div>
+  </div>
+
+  <div class="grid kpis mt-lg">
+    ${kpi('users','red','Total participants', st.participants, `${st.spun} spun the wheel`)}
+    ${kpi('shuffle','green','Assignments generated', st.assignments, stateLabel(s.state))}
+    ${kpi('gift','gold','Still to spin', st.participants - st.spun, s.state==='live' ? 'wheel is open' : 'wheel opens soon')}
+  </div>
+
+  <div class="grid g2 mt-lg">
+    <div class="card"><h2>${icon('star')} The rules</h2>${rulesHtml(s)}</div>
+    <div class="card"><h2>${icon('users')} Who's in?</h2>
+      ${st.participants ? `<div class="progress" title="Wheel progress"><i style="width:${st.participants?Math.round(st.spun/st.participants*100):0}%"></i></div>
+      <p class="small muted">${st.spun} of ${st.participants} have discovered their match.</p>
+      <div class="people">${p.participants.map(x=>`<div class="chip">${avatar(x.name)}<div style="min-width:0"><div class="nm">${esc(x.name)}</div>
+        <div class="st"><span class="dot ${x.spun?'b-red':'b-grey'}">${x.spun?'Spun 🎁':'Not spun'}</span></div></div></div>`).join('')}</div>`
+      : `<div class="empty"><span class="em">🦌</span>No participants yet — the organizer will add the team soon.</div>`}
+    </div>
+  </div>
+
+  <div class="grid g2 mt-lg">
+    <div class="card fun-card"><h2>${icon('question')} Christmas trivia</h2><p class="trivia" id="trivia">${esc(pick(TRIVIA))}</p>
+      <button class="btn btn-green btn-sm" data-action="trivia">${icon('refresh')} Another fact</button></div>
+    <div class="card fun-card"><h2>${icon('heart')} Secret Santa wisdom</h2><div class="quote" id="quote">“${esc(pick(SAYINGS))}”</div>
+      <button class="btn btn-green btn-sm" data-action="quote">${icon('refresh')} Another one</button></div>
+  </div>`;
+};
+AFTER.dashboard = () => startCountdown();
+
+function kpi(ic, color, lbl, val, sub){
+  return `<div class="card kpi"><div class="ic ${color}">${icon(ic)}</div><div class="lbl">${esc(lbl)}</div><div class="val">${esc(val)}</div><div class="sub">${esc(sub)}</div></div>`;
+}
+function stateLabel(st){ return {setup:'Not drawn yet', draft:'Draw ready (hidden)', live:'Live — wheel is open'}[st] || st; }
+function statePill(st){ const c = {setup:'b-grey',draft:'b-gold',live:'b-green'}[st]; return `<span class="badge state-pill ${c}">${{setup:'⚪ Setup',draft:'🟡 Draw ready',live:'🟢 Live'}[st]}</span>`; }
+/* Exchange date text: a blank date means it hasn't been announced yet. */
+const exDate = (s, opts) => s.exchange_date ? fmtDate(s.exchange_date, opts) : 'To be announced';
+const budgetText = s => `${money(s.budget_min)}–${money(s.budget_max)}`;
+
+function rulesHtml(s){
+  const rules = [
+    ...(s.show_budget ? [`Spend between <b>${esc(money(s.budget_min))}</b> and <b>${esc(money(s.budget_max))}</b> on your gift.`] : []),
+    `Spin the wheel <b>once</b> — your match is final and is emailed to you.`,
+    s.exchange_date ? `Keep your match a secret until the gift exchange on <b>${esc(exDate(s))}</b>.`
+                    : `Keep your match a secret until the gift exchange — the date will be <b>announced soon</b>.`,
+    `No wishlists — <b>give whatever you like</b>. Something thoughtful, fun or handmade all counts!`,
+    `Theme: <b>${esc(s.theme)}</b>. Wrap your gift and label it with your recipient's name.`,
+    ...String(s.extra_rules||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(esc),
+  ];
+  return `<ol class="rules">${rules.map((r,i)=>`<li><span class="n">${i+1}</span><span>${r}</span></li>`).join('')}</ol>`;
+}
+let cdTimer;
+function startCountdown(){
+  clearInterval(cdTimer);
+  const el = $('#cdXmas'); if (!el) return;
+  const now = new Date(); let xmas = new Date(now.getFullYear(), 11, 25);
+  if (now > new Date(now.getFullYear(), 11, 26)) xmas = new Date(now.getFullYear()+1, 11, 25);
+  const tick = () => {
+    if (!document.body.contains(el)) return clearInterval(cdTimer);
+    let d = Math.max(0, xmas - new Date());
+    if (d === 0) { el.innerHTML = `<div class="greeting">🎄 Merry Christmas, Fun Squad! 🎄</div>`; return clearInterval(cdTimer); }
+    const parts = [['Days',864e5],['Hours',36e5],['Mins',6e4],['Secs',1e3]].map(([l,ms]) => { const v = Math.floor(d/ms); d -= v*ms; return [l,v]; });
+    el.innerHTML = parts.map(([l,v]) => `<div class="cd-box"><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+}
+
+/* ---------------------------------------------------------------- login */
+VIEWS.login = () => `
+  <div class="page-head"><div><h1>Organizer sign-in</h1><p>Only the organizer, <b>${esc(adminName())}</b> (${esc(S.pub.admin_username)}), can manage the event.</p></div></div>
+  <div class="grid g2">
+    <form class="card" data-form="login" autocomplete="on">
+      <h2>${icon('lock')} Sign in</h2>
+      <div class="grid" style="gap:14px">
+        <label class="f">Username<input class="in" name="username" value="${esc(S.pub.admin_username)}" autocomplete="username" required></label>
+        <label class="f">RealPage mail password<input class="in" name="password" type="password" autocomplete="current-password" required>
+          <span class="hint">${S.pub.dry_run ? 'Test mode: any password works.' : 'Checked by signing in to mail.realpage.com — the same mailbox the invites and matches are sent from.'}</span></label>
+        <button class="btn btn-red btn-lg" type="submit">${icon('shield')} Sign in as organizer</button>
+      </div>
+    </form>
+    <div class="card"><h2>${icon('mail')} How email works</h2>
+      <ul class="small" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px">
+        <li>All emails are sent <b>from TFSTheFunSquad@realpage.com</b> (sent as bmonish) through mail.realpage.com (port 587, TLS) — the same way the AIRM tool sends its notifications.</li>
+        <li>Your password is kept <b>only in the server's memory</b> while it runs. It is never saved to disk or the database.</li>
+        <li>If the server restarts, sign in again — any invites or matches waiting to go out are sent automatically.</li>
+        <li>Participants never need a password: each one gets a <b>private link</b> by email.</li>
+      </ul></div>
+  </div>`;
+
+/* ---------------------------------------------------------------- participants (admin) */
+VIEWS.participants = () => {
+  const A = S.admin; if (!A) return loadingCard();
+  const live = A.settings.state === 'live';
+  return `
+  <div class="page-head"><div><h1>Participants</h1><p>${A.participants.length} people in the draw · ${statePill(A.settings.state)}</p></div>
+    <div class="row">
+      <button class="btn btn-red" data-action="add-person" ${live?'disabled':''}>${icon('plus')} Add person</button>
+      <button class="btn btn-ghost" data-action="bulk-add" ${live?'disabled':''}>${icon('users')} Bulk add</button>
+      <label class="btn btn-ghost ${live?'disabled':''}" style="${live?'opacity:.5;pointer-events:none':''}">${icon('upload')} Import CSV<input type="file" accept=".csv,text/csv" id="csvFile" hidden></label>
+      <button class="btn btn-ghost" data-action="export-people">${icon('download')} Export CSV</button>
+    </div></div>
+  ${live ? `<div class="notice warn mb">🔒 Secret Santa is live, so people can't be added or removed. You can still edit names and emails.</div>` : ''}
+  <div class="card mt">
+    <div class="row" style="margin-bottom:14px"><input class="in" id="pSearch" placeholder="Search by name, email or team…" style="max-width:340px" aria-label="Search participants"><span class="spacer"></span><span class="small muted" id="pCount"></span></div>
+    <div id="pTable"></div>
+  </div>`;
+};
+AFTER.participants = () => {
+  const draw = () => {
+    const q = ($('#pSearch')?.value || '').toLowerCase();
+    const live = S.admin.settings.state === 'live';
+    const rows = S.admin.participants.filter(p => !q || [p.name,p.email,p.team].join(' ').toLowerCase().includes(q));
+    $('#pCount').textContent = `${rows.length} shown`;
+    $('#pTable').innerHTML = !S.admin.participants.length
+      ? `<div class="empty"><span class="em">🎁</span>No one yet. Use <b>Add person</b>, <b>Bulk add</b> (paste names &amp; emails) or <b>Import CSV</b>.</div>`
+      : `<div class="table-wrap"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Team</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+        ${rows.map(p => `<tr><td><div class="person">${avatar(p.name)}<b>${esc(p.name)}</b></div></td><td class="small">${esc(p.email)}</td><td class="small">${esc(p.team||'—')}</td>
+          <td>${p.spun?'<span class="badge b-red">Spun 🎁</span>':p.invite_sent_at?'<span class="badge b-gold">Invited</span>':'<span class="badge b-grey">Not invited</span>'}</td>
+          <td><div class="acts"><button class="btn-icon" data-action="edit-person" data-id="${p.id}" title="Edit ${esc(p.name)}" aria-label="Edit ${esc(p.name)}">${icon('edit')}</button>
+          <button class="btn-icon" data-action="copy-link" data-id="${p.id}" title="Copy personal link" aria-label="Copy personal link for ${esc(p.name)}">${icon('link')}</button>
+          <button class="btn-icon danger" data-action="del-person" data-id="${p.id}" title="Remove" aria-label="Remove ${esc(p.name)}" ${live?'disabled':''}>${icon('trash')}</button></div></td></tr>`).join('')}
+        </tbody></table></div>`;
+  };
+  $('#pSearch').addEventListener('input', draw); draw();
+  $('#csvFile')?.addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 2e6) return toast('CSV is too large (max 2 MB)', 'err');
+    const text = await f.text(); e.target.value = '';
+    await bulkImport(text, 'csv');
+  });
+};
+
+function personForm(p={}){
+  return `<form id="personForm" class="form-grid">
+    <label class="f">Full name *<input class="in" name="name" value="${esc(p.name)}" required maxlength="80"></label>
+    <label class="f">Email address *<input class="in" name="email" type="email" value="${esc(p.email)}" required></label>
+    <label class="f full">Department / team<input class="in" name="team" value="${esc(p.team)}" maxlength="80" placeholder="e.g. Tier 3 Support"></label>
+    <label class="f full">Optional notes <span class="hint">Organizer-only, never shown to anyone else.</span><input class="in" name="notes" value="${esc(p.notes)}" maxlength="500"></label>
+  </form>`;
+}
+function personModal(p){
+  openModal({
+    title: p ? `Edit ${p.name}` : 'Add a participant', body: personForm(p||{}),
+    footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-red" id="savePerson">${icon('check')} ${p?'Save changes':'Add participant'}</button>`,
+    onOpen(bg, close){
+      const submit = async () => {
+        const f = bg.querySelector('#personForm'); if (!f.reportValidity()) return;
+        const d = Object.fromEntries(new FormData(f));
+        const body = {name:d.name, email:d.email, team:d.team, notes:d.notes};
+        try {
+          const r = p ? await api(`/api/admin/participants/${p.id}`, {method:'PUT', body}) : await api('/api/admin/participants', {method:'POST', body});
+          S.admin = r; close(); toast(p ? 'Saved' : `${d.name} joined the sleigh! 🛷`);
+          if (r.draw_cleared) toast('The draw was cleared because the group changed — generate it again.', 'warn', 6000);
+          await loadPublic(); render();
+        } catch (e) { toast(e.message, 'err', 6000); }
+      };
+      bg.querySelector('#savePerson').addEventListener('click', submit);
+      bg.querySelector('#personForm').addEventListener('submit', e => { e.preventDefault(); submit(); });
+    }
+  });
+}
+function bulkModal(){
+  openModal({
+    title:'Bulk add participants', wide:true,
+    body:`<p class="small muted" style="margin-top:0">Paste one person per line. Any of these formats work (you can paste straight from Outlook or Excel):</p>
+      <pre class="small" style="background:var(--cream);padding:10px 12px;border-radius:10px;overflow:auto;margin:0 0 12px">Priya Sharma, priya.sharma@realpage.com, Revenue Analytics
+Rahul Verma &lt;rahul.verma@realpage.com&gt;
+Doe, John &lt;john.doe@realpage.com&gt;; Smith, Ana &lt;ana.smith@realpage.com&gt;
+Satish AletiDeveloper Analyst II - satish.aleti@realpage.com   (copied from Teams/Outlook)
+kiran.rao@realpage.com</pre>
+      <textarea class="in" id="bulkText" style="min-height:220px" placeholder="Name, email, team"></textarea>
+      <p class="small muted">Duplicates (same name or email) are skipped and listed.</p>`,
+    footer:`<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-red" id="bulkGo">${icon('plus')} Add everyone</button>`,
+    onOpen(bg, close){
+      bg.querySelector('#bulkGo').addEventListener('click', async () => {
+        const t = bg.querySelector('#bulkText').value; if (!t.trim()) return toast('Paste at least one line', 'err');
+        if (await bulkImport(t, 'text')) close();
+      });
+    }
+  });
+}
+async function bulkImport(text, format){
+  try {
+    const r = await api('/api/admin/participants/bulk', {method:'POST', body:{text, format}});
+    S.admin = r; await loadPublic(); render();
+    toast(`Added ${r.added} participant${r.added===1?'':'s'} 🎉`);
+    if (r.skipped.length) openModal({title:`${r.skipped.length} row(s) skipped`,
+      body:`<div class="table-wrap"><table class="t" style="min-width:0"><thead><tr><th>#</th><th>Row</th><th>Reason</th></tr></thead><tbody>${r.skipped.map(s=>`<tr><td>${s.row}</td><td>${esc(s.text)}</td><td class="small">${esc(s.reason)}</td></tr>`).join('')}</tbody></table></div>`,
+      footer:'<button class="btn btn-red" data-close>OK</button>'});
+    if (r.draw_cleared) toast('The draw was cleared because the group changed — generate it again.', 'warn', 6000);
+    return true;
+  } catch (e) { toast(e.message, 'err', 6000); return false; }
+}
+
+/* ---------------------------------------------------------------- generate (admin) */
+VIEWS.generate = () => {
+  const A = S.admin; if (!A) return loadingCard();
+  const st = A.settings.state, n = A.participants.length, live = st === 'live';
+  const spun = A.participants.filter(p=>p.spun).length;
+  const opts = A.participants.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const step = (num, title, desc, done, now, extra='') => `<div class="step ${done?'done':''} ${now?'now':''}"><span class="num">${done?'✓':num}</span><div style="flex:1;min-width:0"><b>${title}</b><div class="small muted">${desc}</div>${extra}</div></div>`;
+  return `
+  <div class="page-head"><div><h1>Generate matches</h1><p>Random, fair and secret — nobody sees the full list.</p></div>${statePill(st)}</div>
+  <div class="grid g2">
+    <div class="card"><h2>${icon('sparkle')} Launch checklist</h2><div class="steps">
+      ${step(1,'Add participants', `${n} added${n<3?' — you need at least 3':''}.`, n>=3, n<3, n<3?`<div class="mt"><button class="btn btn-ghost btn-sm" data-action="go" data-view="participants">${icon('users')} Manage participants</button></div>`:'')}
+      ${step(2,'Set exclusion rules (optional)', `${A.exclusions.length} rule${A.exclusions.length===1?'':'s'} — e.g. stop partners or managers drawing each other.`, true, false)}
+      ${step(3, st==='setup'?'Generate the draw':'Draw generated', st==='setup'?'The engine checks every rule before saving the draw.':`Generated ${esc(fmtWhen(A.settings.generated_at))}. Matches stay hidden — even from you.`, st!=='setup', n>=3 && st==='setup',
+        !live ? `<div class="row mt"><button class="btn btn-green" data-action="generate" ${n<3?'disabled':''}>${icon('shuffle')} ${st==='draft'?'Regenerate matches':'Generate matches'}</button></div>`:'' )}
+      ${step(4, live?'Secret Santa is live!':'Start Secret Santa', live?`Started ${esc(fmtWhen(A.settings.published_at))}. ${spun} of ${n} have spun.`:'Locks the draw and emails every participant their private link from TFSTheFunSquad@realpage.com.', live, st==='draft',
+        st==='draft' ? `<div class="row mt"><button class="btn btn-red btn-lg" data-action="publish">${icon('send')} Start Secret Santa &amp; send invites</button></div>` :
+        live ? `<div class="progress mt"><i style="width:${n?Math.round(spun/n*100):0}%"></i></div><div class="row mt"><button class="btn btn-ghost btn-sm" data-action="go" data-view="admin">${icon('shield')} Open Admin Panel</button>${spun===0?`<button class="btn btn-ghost btn-sm" data-action="unpublish">Unpublish to regenerate</button>`:''}</div>` : '')}
+    </div>
+    ${S.draw ? `<div class="notice info mt"><div><b>✨ ${S.draw.count} matches generated — all rules verified:</b><ul class="checks">${S.draw.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>${S.draw.mutual_pairs?`<div class="small mt">${S.draw.mutual_pairs} pair(s) happen to have drawn each other — that's allowed. Regenerate if you'd prefer a different draw.</div>`:''}</div></div>`:''}
+    </div>
+    <div class="card"><h2>${icon('ban')} Exclusion rules</h2>
+      <p class="small muted" style="margin-top:0">Stop specific people from being matched. Changing rules clears a draw that hasn't started yet.</p>
+      ${live ? `<div class="notice warn">🔒 Rules are locked while Secret Santa is live.</div>` : n < 2 ? `<div class="empty">Add participants first.</div>` : `
+      <form class="grid" data-form="exclusion" style="gap:12px">
+        <div class="form-grid"><label class="f">This person…<select class="in" name="giver_id" required><option value="">Choose…</option>${opts}</select></label>
+        <label class="f">…must not draw<select class="in" name="receiver_id" required><option value="">Choose…</option>${opts}</select></label></div>
+        <label class="check"><input type="checkbox" name="both" checked> Both directions (neither can draw the other)</label>
+        <div><button class="btn btn-green btn-sm" type="submit">${icon('plus')} Add rule</button></div>
+      </form>`}
+      <div class="mt">${A.exclusions.length ? `<div class="table-wrap"><table class="t" style="min-width:0"><tbody>${A.exclusions.map(x=>`<tr><td><b>${esc(x.giver)}</b> <span class="muted">won't draw</span> <b>${esc(x.receiver)}</b></td><td style="text-align:right">${live?'':`<button class="btn-icon danger" data-action="del-excl" data-id="${x.id}" aria-label="Remove rule">${icon('trash')}</button>`}</td></tr>`).join('')}</tbody></table></div>` : `<p class="small muted">No exclusion rules.</p>`}</div>
+    </div>
+  </div>`;
+};
+
+/* ---------------------------------------------------------------- my secret santa (participant) */
+VIEWS.me = () => {
+  if (!S.me) return noLinkCard();
+  const M = S.me, s = M.settings;
+  const first = esc(M.me.name.split(' ')[0]);
+  let main;
+  if (M.spun && M.recipient) {
+    main = revealCard(M, true);
+  } else if (M.can_spin) {
+    main = `<div class="card"><div class="wheel-stage" id="wstage"><div class="wheel-glow" aria-hidden="true"></div>
+      <div class="center"><h2 style="justify-content:center;margin-bottom:4px">${icon('gift')} Spin to discover your match</h2><p class="small muted" style="margin:0">You get <b>one spin</b>. Your match will also be emailed to you.</p></div>
+      <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><canvas id="wheel" role="img" aria-label="Secret Santa wheel with ${M.wheel.length} names"></canvas></div>
+      <div class="now-name" id="nowName" aria-live="polite">🎡 Spin to find out…</div>
+      <button class="btn btn-red btn-lg" id="spinBtn" data-action="spin">${icon('gift')} Reveal My Secret Santa Match</button></div></div>`;
+  } else {
+    main = `<div class="card center" style="padding:40px 22px"><div style="font-size:60px" class="bob">🎁</div><h2 style="justify-content:center">The wheel isn't open yet</h2>
+      <p class="muted">The organizer will start Secret Santa soon${s.announcement_date?` (planned for <b>${esc(fmtDate(s.announcement_date))}</b>)`:''}. Come back to this page then and spin the wheel once. 🎡</p>
+      <p class="small muted" style="margin-bottom:0">No wishlists this year — you'll be free to give whatever you like! 🎁</p></div>`;
+  }
+  return `
+  <div class="page-head"><div><h1>Hi ${first}! 🎅</h1><p>Your private Secret Santa page${M.me.team?` · ${esc(M.me.team)}`:''}</p></div></div>
+  <div class="grid me-grid">
+    <div>${main}</div>
+    <div class="grid" style="align-content:start">
+      <div class="card fun-card"><h2>${icon('question')} Who's my Santa?</h2>
+        <p style="margin-top:0">${s.state!=='live' ? 'Your Santa will be revealed at the gift exchange. 🤫' : M.santa_has_spun ? '<b>Your Santa has spun the wheel</b> and is secretly planning your gift! 🕵️' : 'Your Santa hasn\'t spun yet — the suspense builds… ⏳'}</p>
+        <label class="f">Your guess (only saved on this device)<input class="in" id="guess" placeholder="I think it's…" value="${esc(store.get('santa_guess')||'')}"></label>
+        <p class="small muted">${s.exchange_date ? `Find out who it really was on <b>${esc(exDate(s))}</b>!` : 'Find out who it really was at the gift exchange — date to be announced!'}</p></div>
+      <div class="card"><h2>${icon('wallet')} At a glance</h2>
+        <p style="margin:0">🎄 Theme <b>${esc(s.theme)}</b><br>📅 Exchange <b>${esc(exDate(s))}</b>${s.show_budget?`<br>🎁 Budget <b>${esc(budgetText(s))}</b>`:''}</p></div>
+    </div>
+  </div>`;
+};
+AFTER.me = () => {
+  const g = $('#guess'); g && g.addEventListener('input', () => store.set('santa_guess', g.value));
+  if ($('#wheel')) initWheel(S.me.wheel);
+};
+
+function revealCard(M, blurred){
+  const r = M.recipient;
+  return `<div class="reveal-card reveal-pop">
+    <div class="hoho">Ho Ho Ho!</div>
+    <p style="margin:8px 0 0">You've been chosen as the Secret Santa for</p>
+    <div class="rname ${blurred?'blur':''}" id="rname" data-action="unblur" title="${blurred?'Click to reveal':''}" tabindex="0">${esc(r.name)}</div>
+    <div class="rteam">${blurred?'<span class="small">🙈 Hidden so nobody peeks over your shoulder — click the name to reveal</span>':esc(r.team||'')}</div>
+    <div class="anygift">🎁 <b>Give them whatever you like</b> — no wishlists, just surprise them with something you think they'll love!</div>
+    <div class="row mt-lg" style="justify-content:center">
+      <button class="btn btn-gold" data-action="copy-reveal">${icon('copy')} Copy my match</button></div>
+    <p class="small" style="opacity:.7;margin-bottom:0">${M.result_emailed?'📧 Also sent to your inbox.':'📧 Your match is on its way to your inbox.'} Spun ${esc(fmtWhen(M.spun_at))}.</p>
+  </div>`;
+}
+function noLinkCard(){
+  return `<div class="page-head"><div><h1>My Secret Santa</h1><p>Your private page</p></div></div>
+  <div class="card center" style="padding:40px 22px;max-width:640px;margin:0 auto"><div style="font-size:60px" class="bob">📬</div>
+    <h2 style="justify-content:center">Open your personal invite link</h2>
+    <p class="muted">Everyone gets a private link by email from <b>TFSTheFunSquad@realpage.com</b>. Open it on this device and you'll land right here, ready to spin.</p>
+    <form data-form="paste-link" class="row" style="justify-content:center;margin-top:16px">
+      <input class="in" name="link" placeholder="…or paste your link here" style="max-width:360px" aria-label="Paste your personal link">
+      <button class="btn btn-red" type="submit">${icon('link')} Open</button></form>
+    <p class="small muted mt">Can't find the email? Ask the organizer to resend your invite.</p></div>`;
+}
+
+/* ---------------------------------------------------------------- wheel */
+let wheel = null;
+let _ac = null;
+function tickSound(freq = 900){
+  try {
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = _ac.createOscillator(), g = _ac.createGain();
+    o.type = 'triangle'; o.frequency.value = freq; g.gain.value = .05;
+    g.gain.exponentialRampToValueAtTime(.0001, _ac.currentTime + .07);
+    o.connect(g); g.connect(_ac.destination); o.start(); o.stop(_ac.currentTime + .08);
+  } catch (e) {}
+}
+function initWheel(names){
+  const cv = $('#wheel'); const ctx = cv.getContext('2d');
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const size = cv.parentElement.clientWidth;
+  cv.width = size*dpr; cv.height = size*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n = names.length, seg = 2*Math.PI/n;
+  let palette = [['#c8102e','#ffffff'],['#0e4d3b','#ffffff'],['#e9b949','#3b2a00'],['#fbf6ee','#0e4d3b']];
+  if (n % palette.length === 1) palette = palette.concat([['#1b6e55','#ffffff']]);
+  wheel = {cv, ctx, size, names, seg, rot: Math.random()*Math.PI*2, idle:true, spinning:false, palette, highlight:-1, lastSeg:-1, t0:performance.now()};
+  const loop = () => { if (!document.body.contains(cv)) return; if (wheel.idle){ wheel.rot += .0025; } drawWheel(); requestAnimationFrame(loop); };
+  loop();
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.min(255, Math.round(v + amt*(amt>0?255-v:v))));
+  return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`;
+}
+function drawWheel(){
+  const {ctx, size, names, seg, rot, palette, highlight} = wheel;
+  const c = size/2, R = c - 22, n = names.length, now = performance.now();
+  ctx.clearRect(0,0,size,size);
+  // outer gold rim with bevel
+  let g = ctx.createRadialGradient(c,c,R,c,c,R+20);
+  g.addColorStop(0,'#8a6310'); g.addColorStop(.35,'#f6d77a'); g.addColorStop(.7,'#c9972a'); g.addColorStop(1,'#7a540c');
+  ctx.beginPath(); ctx.arc(c,c,R+19,0,Math.PI*2); ctx.fillStyle = g; ctx.fill();
+  // segments
+  for (let i=0;i<n;i++){
+    const [bg, fg] = palette[i % palette.length];
+    const a0 = rot+i*seg, a1 = a0+seg;
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R,a0,a1); ctx.closePath();
+    const rg = ctx.createRadialGradient(c,c,R*.1,c,c,R);
+    rg.addColorStop(0, shade(bg, .22)); rg.addColorStop(.7, bg); rg.addColorStop(1, shade(bg, -.18));
+    ctx.fillStyle = i===highlight ? '#fff3c4' : rg; ctx.fill();
+    ctx.strokeStyle = 'rgba(246,215,122,.95)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.save(); ctx.translate(c,c); ctx.rotate(a0+seg/2);
+    ctx.fillStyle = i===highlight ? '#c8102e' : fg; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const fs = Math.max(10, Math.min(16, size/(n>12?30:24)));
+    ctx.font = `600 ${fs}px Poppins, Segoe UI, sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 2;
+    let label = names[i]; const maxW = R*.62;
+    while (ctx.measureText(label).width > maxW && label.length > 3) label = label.slice(0,-2) + '…';
+    ctx.fillText(label, R-16, 0); ctx.restore();
+  }
+  // glossy highlight
+  const gl = ctx.createLinearGradient(c-R, c-R, c+R, c+R);
+  gl.addColorStop(0,'rgba(255,255,255,.18)'); gl.addColorStop(.45,'rgba(255,255,255,0)'); gl.addColorStop(1,'rgba(0,0,0,.14)');
+  ctx.beginPath(); ctx.arc(c,c,R,0,Math.PI*2); ctx.fillStyle = gl; ctx.fill();
+  // chasing bulbs on the rim
+  const bulbs = 28, speed = wheel.spinning ? 140 : 520;
+  for (let i=0;i<bulbs;i++){
+    const a = i/bulbs*Math.PI*2, on = (Math.floor(now/speed) + i) % 2 === 0;
+    const bx = c+Math.cos(a)*(R+10), by = c+Math.sin(a)*(R+10);
+    if (on){ ctx.shadowColor = '#ffe27a'; ctx.shadowBlur = wheel.spinning ? 14 : 8; }
+    ctx.beginPath(); ctx.arc(bx,by,3.6,0,Math.PI*2);
+    ctx.fillStyle = on ? (i%4===0 ? '#ff6b7d' : '#fff3c4') : 'rgba(255,255,255,.35)'; ctx.fill(); ctx.shadowBlur = 0;
+  }
+  // hub
+  const hr = R*.17;
+  const hg = ctx.createRadialGradient(c-hr*.3,c-hr*.3,hr*.1,c,c,hr);
+  hg.addColorStop(0,'#fff'); hg.addColorStop(1,'#f2e3b5');
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(c,c,hr+5,0,Math.PI*2); ctx.fillStyle = '#c9972a'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.arc(c,c,hr,0,Math.PI*2); ctx.fillStyle = hg; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#c8102e'; ctx.stroke();
+  ctx.font = `${R*.17}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎅', c, c+2);
+}
+function spinWheelTo(index){
+  return new Promise(resolve => {
+    const {seg, names} = wheel; wheel.idle = false; wheel.spinning = true;
+    const stage = $('#wstage'), ptr = $('.pointer'), nm = $('#nowName');
+    stage && stage.classList.add('spinning');
+    const jitter = (Math.random()-.5) * seg * .6;
+    const target = -Math.PI/2 - (index+.5)*seg + jitter;          // segment centre under the top pointer
+    const TAU = Math.PI*2;
+    const delta = ((target - wheel.rot) % TAU + TAU) % TAU + TAU*8;
+    const from = wheel.rot, start = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 7000;
+    const frame = now => {
+      const t = Math.min(1, (now-start)/dur), e = 1 - Math.pow(1-t, 4);
+      wheel.rot = from + delta*e;
+      // which segment is under the top pointer right now
+      const under = ((Math.floor((((-Math.PI/2 - wheel.rot) % TAU) + TAU) % TAU / seg)) % names.length + names.length) % names.length;
+      if (under !== wheel.lastSeg){
+        wheel.lastSeg = under;
+        if (nm){ nm.textContent = names[under]; }
+        if (ptr){ ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+        if (t < .985) tickSound(780 + (under % 5) * 60);
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        wheel.spinning = false; wheel.highlight = index;
+        if (nm){ nm.textContent = '🎉 We have a match!'; nm.classList.add('go','pop'); }
+        stage && stage.classList.remove('spinning');
+        tickSound(1318); setTimeout(() => tickSound(1760), 140);
+        try { celebrate(); } catch (e) {}
+        setTimeout(resolve, 1300);
+      }
+    };
+    requestAnimationFrame(frame);
+  });
+}
+async function doSpin(){
+  if (S.spinning) return;
+  const ok = await confirmDialog({title:'Ready to spin?', message:'You get <b>one spin</b> and the result is final. Make sure nobody is peeking at your screen! 👀', confirmText:'Spin the wheel! 🎡'});
+  if (!ok) return;
+  S.spinning = true; const btn = $('#spinBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Spinning… 🎡';
+  let r;
+  try { r = await api('/api/me/spin', {method:'POST', body:{}}); }
+  catch (e) { S.spinning = false; btn.disabled = false; btn.innerHTML = `${icon('gift')} Reveal My Secret Santa Match`; return toast(e.message, 'err', 7000); }
+  const idx = wheel.names.indexOf(r.recipient?.name);
+  if (idx >= 0 && !r.already) await spinWheelTo(idx);
+  S.me = r; S.spinning = false;
+  await giftReveal(r);
+  loadPublic().then(()=>{}).catch(()=>{});
+  render();
+}
+function giftReveal(M){
+  return new Promise(resolve => {
+    const ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = `<div class="gift-open shake" id="gOpen">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><rect x="30" y="90" width="140" height="95" rx="8" fill="#c8102e"/><rect x="90" y="90" width="20" height="95" fill="#e9b949"/>
+      <g class="lid"><rect x="22" y="66" width="156" height="30" rx="6" fill="#e2404f"/><rect x="90" y="66" width="20" height="30" fill="#e9b949"/>
+      <path d="M100 66c-18-28-46-20-36-5 8 10 36 5 36 5zM100 66c18-28 46-20 36-5-8 10-36 5-36 5z" fill="#e9b949" stroke="#c9972a" stroke-width="3"/></g></svg>
+      <div style="font-family:var(--script);font-size:40px;color:var(--gold-200)">Your gift is ready…</div>
+      <button class="btn btn-gold btn-lg" id="gBtn">🎁 Open it!</button></div>`;
+    document.body.appendChild(ov);
+    const open = () => {
+      const g = ov.querySelector('#gOpen'); g.classList.remove('shake'); g.classList.add('opened'); celebrate();
+      setTimeout(() => {
+        ov.innerHTML = `<div style="width:min(620px,100%)">${revealCard(M,false).replace('reveal-card reveal-pop','reveal-card reveal-pop" style="max-height:calc(100vh - 40px);overflow:auto')}
+          <div class="center mt"><button class="btn btn-light" id="gClose">Done — hide it away 🤫</button></div></div>`;
+        ov.querySelector('#gClose').addEventListener('click', () => { ov.remove(); resolve(); });
+      }, 800);
+    };
+    ov.querySelector('#gBtn').addEventListener('click', open);
+    ov.querySelector('#gBtn').focus();
+  });
+}
+
+/* ---------------------------------------------------------------- settings (admin) */
+VIEWS.settings = () => {
+  const A = S.admin; if (!A) return loadingCard();
+  const s = A.settings;
+  return `
+  <div class="page-head"><div><h1>Event settings</h1><p>Budget, dates and theme shown to everyone and included in every email.</p></div></div>
+  <form class="card" data-form="settings">
+    <div class="form-grid">
+      <label class="f">Event name<input class="in" name="event_name" value="${esc(s.event_name)}" maxlength="60"></label>
+      <label class="f">Currency symbol<input class="in" name="currency" value="${esc(s.currency)}" maxlength="5"></label>
+      <label class="f">Minimum gift budget<input class="in" name="budget_min" type="number" min="0" step="50" value="${esc(s.budget_min)}" required></label>
+      <label class="f">Maximum gift budget<input class="in" name="budget_max" type="number" min="0" step="50" value="${esc(s.budget_max)}" required></label>
+      <label class="check full"><input type="checkbox" name="show_budget" ${s.show_budget?'checked':''}> Show the budget to participants (dashboard rules, their page and all emails)</label>
+      <label class="f">Gift exchange date <span class="hint">Leave blank to show “To be announced”.</span><input class="in" name="exchange_date" type="date" value="${esc(s.exchange_date)}"></label>
+      <label class="f">Participation deadline<input class="in" name="registration_deadline" type="date" value="${esc(s.registration_deadline)}"></label>
+      <label class="f">Assignment announcement date <span class="hint">Shown to participants as when the wheel opens.</span><input class="in" name="announcement_date" type="date" value="${esc(s.announcement_date)}"></label>
+      <label class="f">Theme <span class="hint">Pick one or type your own.</span><input class="in" name="theme" list="themeList" value="${esc(s.theme)}" maxlength="60">
+        <datalist id="themeList">${A.themes.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+      <label class="f full">Extra rules <span class="hint">One per line — added to the rules list.</span><textarea class="in" name="extra_rules" maxlength="2000" placeholder="No gift cards please&#10;Gifts must be wrapped">${esc(s.extra_rules)}</textarea></label>
+      <label class="f full">App link used in invite emails <span class="hint">Leave blank to use <code>${esc(A.link_base)}</code>. Set this if colleagues reach the app through a different address.</span>
+        <input class="in" name="public_url" value="${esc(s.public_url)}" placeholder="${esc(A.link_base)}"></label>
+    </div>
+    <div class="row mt"><button class="btn btn-red" type="submit">${icon('check')} Save settings</button></div>
+  </form>`;
+};
+
+/* ---------------------------------------------------------------- admin panel */
+VIEWS.admin = () => {
+  const A = S.admin; if (!A) return loadingCard();
+  const st = A.settings.state, M = A.mailer, ec = A.email_counts;
+  const lastEmail = {}; for (const e of A.emails) { const k = e.participant_id+':'+e.kind; if (!(k in lastEmail)) lastEmail[k] = e; }
+  const em = (pid, kind, sentAt) => { const e = lastEmail[pid+':'+kind];
+    if (sentAt) return `<span class="badge b-green" title="${esc(fmtWhen(sentAt))}">Sent</span>`;
+    if (!e) return '<span class="badge b-grey">—</span>';
+    return {queued:'<span class="badge b-gold">Queued</span>', sending:'<span class="badge b-gold">Sending</span>', waiting:'<span class="badge b-gold" title="Waiting for organizer sign-in">Waiting</span>',
+      failed:`<span class="badge b-red" title="${esc(e.error||'')}">Failed</span>`, sent:'<span class="badge b-green">Sent</span>'}[e.status] || esc(e.status); };
+  const live = st === 'live';
+  const linkWarn = /localhost|127\.0\.0\.1/.test(A.link_base);
+  return `
+  <div class="page-head"><div><h1>Admin panel</h1><p>Run the event without ever seeing who drew whom.</p></div>${statePill(st)}</div>
+  ${M.last_error ? `<div class="notice err" style="margin-bottom:16px">⚠️ ${esc(M.last_error)}</div>`:''}
+  ${(ec.waiting||0) && !M.ready ? `<div class="notice warn" style="margin-bottom:16px">📮 ${ec.waiting} email(s) are waiting — sign in again so the server can send them.</div>`:''}
+  ${linkWarn ? `<div class="notice warn" style="margin-bottom:16px"><span>🔗</span><span>Invite links currently point to <b>${esc(A.link_base)}</b>, which colleagues can't open. Set the app link in <a href="#/settings" data-action="go" data-view="settings">Event Settings</a>.</span></div>`:''}
+  <div class="grid g3">
+    <div class="card"><h2>${icon('mail')} Mailer</h2>
+      <p class="small" style="margin:0 0 10px">From <b>${esc(M.from)}</b><br>via ${esc(M.smtp)} (TLS)<br>${M.dry_run?'🧪 <b>Test mode</b> — writing to ./outbox':M.ready?`✅ Ready (signed in ${esc(fmtWhen(M.signed_in_at))})`:'⛔ Not signed in'}</p>
+      <div class="row small"><span class="badge b-green">${ec.sent} sent</span><span class="badge b-gold">${(ec.queued||0)+(ec.waiting||0)+(ec.sending||0)} pending</span><span class="badge b-red">${ec.failed} failed</span></div>
+      <div class="row mt"><button class="btn btn-ghost btn-sm" data-action="test-email">${icon('send')} Send test to me</button>${ec.failed?`<button class="btn btn-ghost btn-sm" data-action="retry-emails">${icon('refresh')} Retry failed</button>`:''}</div></div>
+    <div class="card"><h2>${icon('sparkle')} Event</h2>
+      <p class="small" style="margin:0 0 10px">${A.participants.length} participants · ${A.participants.filter(p=>p.spun).length} spun · ${A.participants.filter(p=>p.invite_sent_at).length} invited</p>
+      <div class="row">${st!=='live'?`<button class="btn btn-red btn-sm" data-action="go" data-view="generate">${icon('shuffle')} ${st==='draft'?'Start Secret Santa':'Generate matches'}</button>`:
+        `<button class="btn btn-green btn-sm" data-action="invite-unsent">${icon('send')} Invite not-yet-invited</button><button class="btn btn-ghost btn-sm" data-action="invite-all">${icon('mail')} Resend all invites</button>`}</div></div>
+    <div class="card"><h2>${icon('eye')} Email templates</h2>
+      <p class="small muted" style="margin:0 0 10px">Preview exactly what people receive (sample names).</p>
+      <div class="row"><button class="btn btn-ghost btn-sm" data-action="preview" data-kind="invite">Invite email</button><button class="btn btn-ghost btn-sm" data-action="preview" data-kind="result">Match email</button></div></div>
+  </div>
+
+  <div class="card mt-lg"><h2>${icon('users')} Participant status</h2>
+    ${A.participants.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Participant</th><th>Invite email</th><th>Spun</th><th>Match email</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${A.participants.map(p=>`<tr><td><div class="person">${avatar(p.name)}<div><b>${esc(p.name)}</b><div class="small muted">${esc(p.email)}</div></div></div></td>
+      <td>${em(p.id,'invite',p.invite_sent_at)}</td><td>${p.spun?`🎁 <span class="small muted">${esc(fmtWhen(p.spun_at))}</span>`:'—'}</td><td>${p.spun?em(p.id,'result',p.result_sent_at):'—'}</td>
+      <td><div class="acts">${live?`<button class="btn-icon" data-action="invite-one" data-id="${p.id}" title="Resend invite" aria-label="Resend invite to ${esc(p.name)}">${icon('mail')}</button>`:''}
+        ${p.spun?`<button class="btn-icon" data-action="resend-result" data-id="${p.id}" title="Re-send their match email (you won't see it)" aria-label="Re-send match email to ${esc(p.name)}">${icon('gift')}</button>`:''}
+        <button class="btn-icon" data-action="copy-msg" data-id="${p.id}" title="Copy a Teams/chat message with their link" aria-label="Copy message for ${esc(p.name)}">${icon('copy')}</button>
+        <button class="btn-icon" data-action="new-link" data-id="${p.id}" title="Issue a new private link (old one stops working)" aria-label="New link for ${esc(p.name)}">${icon('refresh')}</button></div></td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="empty">No participants yet.</div>`}
+  </div>
+
+  <div class="grid g2 mt-lg">
+    <div class="card"><h2>${icon('database')} Data &amp; backup</h2>
+      <div class="row"><button class="btn btn-ghost btn-sm" data-action="backup">${icon('download')} Download JSON backup</button>
+        <label class="btn btn-ghost btn-sm">${icon('upload')} Restore backup<input type="file" accept=".json,application/json" id="restoreFile" hidden></label>
+        <button class="btn btn-ghost btn-sm" data-action="export-people">${icon('download')} Participants CSV</button></div>
+      <p class="small muted">Backups include everyone's private links and the draw — store them somewhere safe.</p>
+      <h3>Confidential</h3>
+      <div class="row"><button class="btn btn-danger btn-sm" data-action="export-assign" ${A.assignments?'':'disabled'}>${icon('eye')} Export full assignment list</button>
+        <button class="btn btn-danger btn-sm" data-action="export-map" ${A.assignments?'':'disabled'}>${icon('download')} Mapping report (.txt)</button></div>
+      <p class="small muted">A text copy is also saved automatically in the <b>secret_santa/reports</b> folder after every draw and every spin (<b>mapping_latest.txt</b>).</p>
+      <p class="small muted">Only for emergencies (e.g. someone lost their match). Opening it spoils the surprise for you!</p></div>
+    <div class="card"><h2>${icon('trash')} Reset</h2>
+      <p class="small" style="margin-top:0"><b>Reset draw</b> keeps participants and settings but deletes every match and spin, so you can draw again.</p>
+      <button class="btn btn-danger btn-sm" data-action="reset-draw" ${A.assignments?'':'disabled'}>Reset draw</button>
+      <p class="small"><b>Reset everything</b> deletes all participants, rules, emails log and settings.</p>
+      <button class="btn btn-danger btn-sm" data-action="reset-all">Reset everything</button></div>
+  </div>
+
+  <div class="card mt-lg"><h2>${icon('mail')} Email log</h2>
+    ${A.emails.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>When</th><th>To</th><th>Type</th><th>Status</th><th>Details</th></tr></thead><tbody>
+    ${A.emails.slice(0,80).map(e=>`<tr><td class="small">${esc(fmtWhen(e.sent_at||e.created_at))}</td><td>${esc(e.participant || (e.kind==='test'?'You (test)':'—'))}</td>
+      <td>${{invite:'Invite',result:'Match',test:'Test'}[e.kind]||esc(e.kind)}</td><td>${{sent:'<span class="badge b-green">Sent</span>',failed:'<span class="badge b-red">Failed</span>',waiting:'<span class="badge b-gold">Waiting for sign-in</span>'}[e.status]||`<span class="badge b-gold">${esc(e.status)}</span>`}</td>
+      <td class="small muted">${esc(e.error||'')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">No emails yet.</p>'}
+  </div>
+  <div class="notice info mt-lg">🔐 <div><b>Privacy:</b> participants only ever see their own match through their private link. The organizer screens show status only. Links are random and unguessable, but anyone who has someone's link can act as them — if one is forwarded, issue a new link.</div></div>`;
+};
+AFTER.admin = () => {
+  $('#restoreFile')?.addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let data; try { data = JSON.parse(await f.text()); } catch { return toast('That file is not valid JSON', 'err'); }
+    const ok = await confirmDialog({title:'Restore backup?', message:`This <b>replaces everything</b> (participants, rules, draw and settings) with the backup from <b>${esc(data.exported_at||'unknown date')}</b>.`, confirmText:'Restore', danger:true});
+    if (!ok) return;
+    try { S.admin = await api('/api/admin/restore', {method:'POST', body:{backup:data}}); await loadPublic(); render(); toast(`Restored ${S.admin.restored} participants`); }
+    catch (err) { toast(err.message, 'err', 7000); }
+  });
+};
+function loadingCard(){ return `<div class="card empty"><span class="spinner" style="border-color:#ddd;border-top-color:var(--red)"></span> Loading…</div>`; }
+
+/* =====================================================================
+   ACTIONS (event delegation)
+   ===================================================================== */
+const ACTIONS = {
+  go: el => go(el.dataset.view),
+  menu: () => { $('#sidebar').classList.add('open'); const s = document.createElement('div'); s.className='scrim'; s.onclick=()=>{ $('#sidebar').classList.remove('open'); s.remove(); }; document.body.appendChild(s); },
+  greet: () => { $('#greet').textContent = greeting(); },
+  'copy-greet': () => copyText($('#greet').textContent, 'Greeting copied — go spread the cheer!'),
+  trivia: () => { $('#trivia').textContent = pick(TRIVIA); },
+  quote: () => { $('#quote').textContent = `“${pick(SAYINGS)}”`; },
+  'how-join': () => openModal({title:'How to join', body:`<p style="margin-top:0">🎅 Check your inbox for an invite from <b>TFS - The Fun Squad (TFSTheFunSquad@realpage.com)</b> and open your <b>private link</b>. You'll spin the wheel once to find out who you're gifting — then give them whatever you like!</p><p class="small muted">Not received it yet? The organizer sends invites when the event starts.</p>`, footer:'<button class="btn btn-red" data-close>Got it</button>'}),
+  'forget-link': async () => { if (await confirmDialog({title:'Forget your link on this device?', message:'You can open the link from your invite email again at any time.', confirmText:'Forget'})) { store.del('santa_token'); S.token=null; S.me=null; go('dashboard'); } },
+  logout: async () => {
+    const forget = await confirmDialog({title:'Sign out', message:'Also make the server <b>forget your mail password</b>? If you do, match emails for anyone who spins later will wait until you sign in again.', confirmText:'Sign out & forget password'});
+    try { await api('/api/admin/logout', {method:'POST', body:{forget_mail: forget}}); } catch {}
+    S.admin = null; S.pub.admin = false; toast(forget ? 'Signed out — mail password forgotten.' : 'Signed out — the server can still send match emails.'); go('dashboard');
+  },
+  'add-person': () => personModal(null),
+  'edit-person': el => personModal(S.admin.participants.find(p => p.id == el.dataset.id)),
+  'bulk-add': () => bulkModal(),
+  'del-person': async el => {
+    const p = S.admin.participants.find(x => x.id == el.dataset.id);
+    if (!await confirmDialog({title:`Remove ${p.name}?`, message:`${esc(p.name)} will be removed.${S.admin.settings.state==='draft'?' The current draw will be cleared.':''}`, confirmText:'Remove', danger:true})) return;
+    try { const r = await api(`/api/admin/participants/${p.id}`, {method:'DELETE'}); S.admin = r; await loadPublic(); render(); toast(`${p.name} removed`); if (r.draw_cleared) toast('Draw cleared — generate it again.', 'warn'); }
+    catch (e) { toast(e.message, 'err'); }
+  },
+  'copy-link': async el => { try { const r = await api(`/api/admin/participants/${el.dataset.id}/link`); copyText(r.link, `Private link for ${r.name} copied`); } catch (e) { toast(e.message, 'err'); } },
+  'copy-msg': async el => {
+    try {
+      const r = await api(`/api/admin/participants/${el.dataset.id}/link`); const s = S.admin.settings;
+      copyText(`Hi ${r.name.split(' ')[0]}! 🎅 You're part of ${s.event_name}.\n\n1) Open your private page: ${r.link}\n2) Spin the wheel once to find out who you're gifting!\n3) No wishlists — give whatever you like!\n\n🎄 Theme: ${s.theme}\n📅 Gift exchange: ${exDate(s)}${s.show_budget?`\n🎁 Budget: ${budgetText(s)}`:''}\n\nThe link is personal — please don't share it. 🤫`, `Message for ${r.name} copied`);
+    } catch (e) { toast(e.message, 'err'); }
+  },
+  'new-link': async el => {
+    const p = S.admin.participants.find(x => x.id == el.dataset.id);
+    if (!await confirmDialog({title:`New link for ${p.name}?`, message:'Their old link stops working immediately. Send them the new one afterwards (Resend invite or copy message).', confirmText:'Issue new link'})) return;
+    try { S.admin = await api(`/api/admin/participants/${p.id}/new-link`, {method:'POST', body:{}}); render(); toast('New link issued'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'export-people': () => download('/api/admin/export/participants.csv').catch(e => toast(e.message,'err')),
+  generate: async () => {
+    const A = S.admin;
+    if (A.settings.state === 'draft' && !await confirmDialog({title:'Regenerate matches?', message:'The current (unpublished) draw will be replaced by a brand-new random one.', confirmText:'Regenerate'})) return;
+    try { const r = await api('/api/admin/generate', {method:'POST', body:{}}); S.admin = r; S.draw = r.draw; await loadPublic(); render(); celebrate(); toast('Matches generated — every rule checked ✔'); }
+    catch (e) { openModal({title:'No valid draw possible', body:`<div class="notice err">${esc(e.message)}</div>`, footer:'<button class="btn btn-red" data-close>OK</button>'}); }
+  },
+  publish: async () => {
+    const n = S.admin.participants.length;
+    if (!await confirmDialog({title:'Start Secret Santa?', message:`This <b>locks the draw</b>, opens the wheel and emails <b>${n} private invites</b> from <b>TFSTheFunSquad@realpage.com</b>.`, confirmText:'Start & send invites 🎅'})) return;
+    try { const r = await api('/api/admin/publish', {method:'POST', body:{send_invites:true}}); S.admin = r; S.draw = null; await loadPublic(); render(); celebrate(); toast(`Secret Santa is live! ${r.invites_queued} invites on their way.`); }
+    catch (e) { toast(e.message, 'err', 7000); }
+  },
+  unpublish: async () => {
+    if (!await confirmDialog({title:'Unpublish?', message:'Closes the wheel and lets you regenerate. Invites already sent keep working once you start again.', confirmText:'Unpublish'})) return;
+    try { S.admin = await api('/api/admin/unpublish', {method:'POST', body:{}}); await loadPublic(); render(); } catch (e) { toast(e.message, 'err'); }
+  },
+  'del-excl': async el => { try { const r = await api(`/api/admin/exclusions/${el.dataset.id}`, {method:'DELETE'}); S.admin = r; S.draw = null; render(); if (r.draw_cleared) toast('Draw cleared — generate it again.', 'warn'); } catch (e) { toast(e.message, 'err'); } },
+  'invite-unsent': () => sendInvites({only_unsent:true}),
+  'invite-all': async () => { if (await confirmDialog({title:'Resend all invites?', message:`Everyone (${S.admin.participants.length} people) gets their invite email again.`, confirmText:'Resend all'})) sendInvites({}); },
+  'invite-one': el => sendInvites({ids:[Number(el.dataset.id)]}),
+  'resend-result': async el => {
+    const p = S.admin.participants.find(x => x.id == el.dataset.id);
+    if (!await confirmDialog({title:`Re-send ${p.name}'s match?`, message:'Their match email is sent to them again. You won\'t see who it is.', confirmText:'Re-send'})) return;
+    try { S.admin = await api(`/api/admin/participants/${p.id}/resend-result`, {method:'POST', body:{}}); render(); toast('Match email queued'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'retry-emails': async () => { try { S.admin = await api('/api/admin/emails/retry', {method:'POST', body:{}}); render(); toast('Retrying failed emails'); } catch (e) { toast(e.message, 'err'); } },
+  'test-email': async () => { try { S.admin = await api('/api/admin/test-email', {method:'POST', body:{}}); render(); toast('Test email queued to the organizer'); setTimeout(refreshAdminSoft, 4000); } catch (e) { toast(e.message, 'err'); } },
+  preview: el => window.open(`/api/admin/preview/${el.dataset.kind}`, '_blank', 'noopener'),
+  backup: () => download('/api/admin/backup').then(()=>toast('Backup downloaded')).catch(e => toast(e.message,'err')),
+  'export-map': async () => {
+    if (!await confirmDialog({title:'Download the mapping report?', message:'This text file shows <b>who got whom</b> and who has not spun yet. Keep it private.', confirmText:'I understand, download', danger:true, typeWord:'REVEAL'})) return;
+    download('/api/admin/export/mapping.txt').catch(e => toast(e.message,'err'));
+  },
+  'export-assign': async () => {
+    if (!await confirmDialog({title:'Export the full assignment list?', message:'This file shows <b>who drew whom</b> for everyone — including your own Santa. Keep it private.', confirmText:'I understand, export', danger:true, typeWord:'REVEAL'})) return;
+    download('/api/admin/export/assignments.csv').catch(e => toast(e.message,'err'));
+  },
+  'reset-draw': async () => {
+    if (!await confirmDialog({title:'Reset the draw?', message:'Deletes every match and spin. Participants who already spun will need to spin again after you generate a new draw.', confirmText:'Reset draw', danger:true, typeWord:'RESET'})) return;
+    try { S.admin = await api('/api/admin/reset', {method:'POST', body:{scope:'draw'}}); S.draw=null; await loadPublic(); render(); toast('Draw reset'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'reset-all': async () => {
+    if (!await confirmDialog({title:'Reset EVERYTHING?', message:'Deletes all participants, rules, the draw, the email log and settings. Download a backup first if unsure.', confirmText:'Delete everything', danger:true, typeWord:'DELETE'})) return;
+    try { S.admin = await api('/api/admin/reset', {method:'POST', body:{scope:'everything'}}); S.draw=null; await loadPublic(); render(); toast('Everything was reset'); } catch (e) { toast(e.message, 'err'); }
+  },
+  spin: () => doSpin(),
+  unblur: () => { const n = $('#rname'); if (!n || !n.classList.contains('blur')) return; n.classList.remove('blur'); const t = n.nextElementSibling; if (t) t.textContent = S.me.recipient.team || ''; },
+  'copy-reveal': () => {
+    const M = S.me, r = M.recipient, s = M.settings;
+    const lines = [`🎅 My ${s.event_name} match: ${r.name}`, '🎁 Any gift goes — surprise them!', s.show_budget?`💰 Budget: ${budgetText(s)}`:'', `📅 Exchange: ${exDate(s)}`, '🤫 Keep it secret!'];
+    copyText(lines.filter(Boolean).join('\n'), 'Copied — keep it somewhere private!');
+  },
+};
+async function sendInvites(body){
+  try { const r = await api('/api/admin/invites', {method:'POST', body}); S.admin = r; render(); toast(r.queued ? `${r.queued} invite(s) queued` : 'Everyone has already been invited'); setTimeout(refreshAdminSoft, 4000); }
+  catch (e) { toast(e.message, 'err', 6000); }
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.action]; if (!fn) return;
+  if (el.tagName === 'A') e.preventDefault();
+  fn(el, e);
+});
+document.addEventListener('keydown', e => { if ((e.key==='Enter'||e.key===' ') && e.target.id==='rname') { e.preventDefault(); ACTIONS.unblur(); } });
+
+/* ---------------------------------------------------------------- forms */
+const FORMS = {
+  async login(f){
+    const d = Object.fromEntries(new FormData(f)); const btn = f.querySelector('button[type=submit]');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking with mail.realpage.com…';
+    try {
+      await api('/api/admin/login', {method:'POST', body:d});
+      await loadPublic(); await loadAdmin(); toast(`Welcome back, ${d.username}! 🎅`);
+      const next = S.after || 'admin'; S.after = null; go(next);
+    } catch (e) { toast(e.message, 'err', 7000); btn.disabled = false; btn.innerHTML = `${icon('shield')} Sign in as organizer`; }
+  },
+  async settings(f){
+    const d = Object.fromEntries(new FormData(f));
+    d.show_budget = f.querySelector('[name=show_budget]').checked;   // unchecked boxes are missing from FormData
+    try { S.admin = await api('/api/admin/settings', {method:'PUT', body:d}); await loadPublic(); render(); toast('Settings saved 🎄'); }
+    catch (e) { toast(e.message, 'err', 6000); }
+  },
+  async exclusion(f){
+    const d = Object.fromEntries(new FormData(f));
+    if (d.giver_id === d.receiver_id) return toast('Pick two different people', 'err');
+    try { const r = await api('/api/admin/exclusions', {method:'POST', body:{giver_id:+d.giver_id, receiver_id:+d.receiver_id, both: !!d.both}}); S.admin = r; S.draw = null; render(); toast('Rule added'); if (r.draw_cleared) toast('Draw cleared — generate it again.', 'warn'); }
+    catch (e) { toast(e.message, 'err'); }
+  },
+  async 'paste-link'(f){
+    const v = new FormData(f).get('link') || ''; const m = String(v).match(/t=([A-Za-z0-9_\-]{10,100})/) || String(v).trim().match(/^([A-Za-z0-9_\-]{10,100})$/);
+    if (!m) return toast('That doesn\'t look like a Secret Santa link', 'err');
+    S.token = m[1]; store.set('santa_token', S.token); await loadMe();
+    if (S.me) { toast(`Welcome, ${S.me.me.name}! 🎅`); go('me'); }
+  },
+};
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
+
+/* ---------------------------------------------------------------- background refresh */
+/** Re-fetch organizer data; re-render only read-only views, and only when something actually changed. */
+async function refreshAdminSoft(){
+  if (!S.pub?.admin) return;
+  const before = JSON.stringify([S.admin, S.pub]);
+  const ecOld = S.admin?.email_counts;
+  try { await loadAdmin(); if (S.view === 'dashboard') await loadPublic(); } catch { return; }
+  const ecNew = S.admin?.email_counts;
+  if (ecOld && ecNew && (ecOld.queued||0)+(ecOld.sending||0)+(ecOld.waiting||0) > 0 && (ecNew.queued||0)+(ecNew.sending||0)+(ecNew.waiting||0) === 0) {
+    if (ecNew.failed) toast(`⚠️ ${ecNew.failed} email(s) failed — open Admin Panel → Retry failed`, 'err', 12000);
+    else toast(`✅ All emails delivered (${ecNew.sent||0} sent, 0 failed)`, 'ok', 9000);
+  }
+  if (JSON.stringify([S.admin, S.pub]) === before) return;
+  const active = document.activeElement;
+  if (['admin','dashboard'].includes(S.view) && !$('#modalRoot').children.length && !(active && $('#view').contains(active) && /INPUT|SELECT|TEXTAREA/.test(active.tagName))) render();
+}
+setInterval(() => { if (document.visibilityState === 'visible' && !S.spinning) refreshAdminSoft(); }, 10000);
+setInterval(async () => {
+  if (document.visibilityState !== 'visible' || S.spinning || S.pub?.admin) return;
+  const before = JSON.stringify([S.pub, S.me]);
+  try { await loadPublic(); if (S.token) await loadMe(); } catch { return; }
+  if (JSON.stringify([S.pub, S.me]) === before) return;
+  if (S.view === 'dashboard' || (S.view === 'me' && !$('#wheel') && !$('#modalRoot').children.length)) render();
+}, 30000);
+
+/* ---------------------------------------------------------------- boot */
+(async function boot(){
+  const fromLink = readTokenFromUrl();
+  S.view = fromLink ? 'me' : ((location.hash.match(/^#\/(\w+)/)||[])[1] || 'dashboard');
+  try { await refreshAll(); }
+  catch (e) {
+    $('#view').innerHTML = `<div class="card empty"><span class="em">🥶</span><b>Couldn't load Secret Santa.</b><p>${esc(e.message)}</p><button class="btn btn-red" onclick="location.reload()">Try again</button></div>`;
+    return;
+  }
+  if (fromLink && S.me) toast(`Welcome, ${S.me.me.name}! 🎅`);
+  render();
+})();
+</script>
+</body>
+</html>
