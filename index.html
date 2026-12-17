@@ -370,11 +370,18 @@ async function copyText(text, okMsg='Copied to clipboard'){
 // API_BASE is '' when the page is served by the Secret Santa server itself. The GitHub Pages copy sets
 // window.SANTA_API_BASE (config.js) to the ngrok address; the extra header skips ngrok's warning page.
 const API_BASE = (window.SANTA_API_BASE || '').replace(/\/+$/, '');
+// Organizer session token for the GitHub Pages copy (no cookies cross-site). Kept for this browser tab only.
+const adminTok = {
+  get(){ try { return API_BASE ? sessionStorage.getItem('santa_admin') : null; } catch { return null; } },
+  set(v){ try { if (API_BASE && v) sessionStorage.setItem('santa_admin', v); } catch {} },
+  del(){ try { sessionStorage.removeItem('santa_admin'); } catch {} },
+};
 async function api(path, {method='GET', body} = {}){
   const headers = {'X-Santa-Client':'1'};
   if (API_BASE) headers['ngrok-skip-browser-warning'] = '1';
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (S.token) headers['X-Santa-Token'] = S.token;
+  if (adminTok.get()) headers['X-Santa-Admin'] = adminTok.get();
   let res;
   try {
     res = await fetch(API_BASE + path, {method, headers, credentials: API_BASE ? 'omit' : 'same-origin', body: body !== undefined ? JSON.stringify(body) : undefined});
@@ -390,7 +397,10 @@ async function api(path, {method='GET', body} = {}){
   return data;
 }
 async function download(path){
-  const res = await fetch(path, {credentials:'same-origin'});
+  const headers = {};
+  if (API_BASE) headers['ngrok-skip-browser-warning'] = '1';
+  if (adminTok.get()) headers['X-Santa-Admin'] = adminTok.get();
+  const res = await fetch(API_BASE + path, {headers, credentials: API_BASE ? 'omit' : 'same-origin'});
   if (!res.ok){ let m='Download failed'; try{ m=(await res.json()).error||m }catch{} throw new Error(m); }
   const blob = await res.blob();
   const cd = res.headers.get('Content-Disposition') || '';
@@ -1205,6 +1215,7 @@ const ACTIONS = {
   logout: async () => {
     const forget = await confirmDialog({title:'Sign out', message:'Also make the server <b>forget your mail password</b>? If you do, match emails for anyone who spins later will wait until you sign in again.', confirmText:'Sign out & forget password'});
     try { await api('/api/admin/logout', {method:'POST', body:{forget_mail: forget}}); } catch {}
+    adminTok.del();
     S.admin = null; S.pub.admin = false; toast(forget ? 'Signed out — mail password forgotten.' : 'Signed out — the server can still send match emails.'); go('dashboard');
   },
   'add-person': () => personModal(null),
@@ -1300,7 +1311,7 @@ const FORMS = {
     const d = Object.fromEntries(new FormData(f)); const btn = f.querySelector('button[type=submit]');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking with mail.realpage.com…';
     try {
-      await api('/api/admin/login', {method:'POST', body:d});
+      const r = await api('/api/admin/login', {method:'POST', body:d}); adminTok.set(r && r.token);
       await loadPublic(); await loadAdmin(); toast(`Welcome back, ${d.username}! 🎅`);
       const next = S.after || 'admin'; S.after = null; go(next);
     } catch (e) { toast(e.message, 'err', 7000); btn.disabled = false; btn.innerHTML = `${icon('shield')} Sign in as organizer`; }
